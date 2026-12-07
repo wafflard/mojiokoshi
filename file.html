@@ -72,7 +72,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var
     <div class="settings">
       <label class="f">文字起こしに使うAI
         <select id="engine">
-          <option value="soniox">Soniox（stt-async-v5）— 1回で最長5時間・1時間約15円</option>
+          <option value="soniox">Soniox（stt-async-v6）— 1回で最長5時間・1時間約15円</option>
           <option value="gemini">Gemini 3.5 Transcribe — 1回で最長30分（自動で分割）・1時間約45円</option>
         </select>
       </label>
@@ -120,7 +120,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var
 <script>
 "use strict";
 const API = "https://api.soniox.com/v1";
-const USD_PER_HOUR = 0.10;   // stt-async-v5
+const USD_PER_HOUR = 0.10;   // stt-async-v6
 const GAPI = "https://generativelanguage.googleapis.com";
 const GEMINI_USD_PER_HOUR = 0.30;   // gemini-3.5-transcribe（約$0.005/分）
 const JPY = 150;
@@ -277,7 +277,7 @@ async function transcribeSoniox(file, key){
     progress(null, "文字起こしを依頼中…", 42);
     const terms = $("terms").value.split(/\n/).map(s => s.trim()).filter(Boolean);
     const body = {
-      model: "stt-async-v5",
+      model: "stt-async-v6",
       file_id: fileId,
       language_hints: ["ja", "en"],
       enable_speaker_diarization: $("diar").checked

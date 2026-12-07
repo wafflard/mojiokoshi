@@ -118,7 +118,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--sp1);outline-
 <script>
 "use strict";
 const RATE = 16000;               // 送信するサンプリングレート
-const USD_PER_HOUR = 0.12;        // Soniox stt-rt-v5
+const USD_PER_HOUR = 0.12;        // Soniox stt-rt-v6
 const JPY = 150;                  // 1ドルの目安
 const STORE = "rtts.v1";
 
@@ -360,7 +360,7 @@ async function start(){
   const terms = $("terms").value.split(/\n/).map(s => s.trim()).filter(Boolean);
   const config = {
     api_key: key,
-    model: "stt-rt-v5",
+    model: "stt-rt-v6",
     audio_format: "pcm_s16le",
     sample_rate: RATE,
     num_channels: 1,
