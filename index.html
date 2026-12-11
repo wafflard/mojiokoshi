@@ -358,8 +358,8 @@ async function start(){
   const resample = makeResampler(audioCtx.sampleRate);
 
   const terms = $("terms").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+  // APIキーは設定メッセージには入れず、接続を開くときに渡す（2027年1月15日以降の必須方式）
   const config = {
-    api_key: key,
     model: "stt-rt-v6",
     audio_format: "pcm_s16le",
     sample_rate: RATE,
@@ -375,6 +375,7 @@ async function start(){
   stopping = false;
   reconnects = 0;
   currentConfig = config;
+  currentKey = key;
   // マイクの処理は接続が切れても止めず、つなぎ直したソケットへそのまま送り続ける
   // マイクとPCの音を1本に混ぜてから送る
   mixer = audioCtx.createGain();
@@ -395,10 +396,19 @@ async function start(){
 
 const WS_URL = "wss://stt-rt.soniox.com/transcribe-websocket";
 const MAX_RECONNECTS = 5;
-let reconnects = 0, lastSent = 0, currentConfig = null;
+let reconnects = 0, lastSent = 0, currentConfig = null, currentKey = "";
 
 function openSocket(first){
-  const sock = new WebSocket(WS_URL);
+  // ブラウザではヘッダーを付けられないので、サブプロトコルとして "soniox-api-key" とキーを渡す
+  let sock;
+  try{
+    sock = new WebSocket(WS_URL, ["soniox-api-key", currentKey]);
+  }catch(e){
+    // キーに使えない文字（空白など）が入っていると、接続前にここで失敗する
+    teardown();
+    notice("APIキーの形式が正しくないため接続できませんでした。「設定」のAPIキーに余計な空白や改行が入っていないか確認してください。");
+    return;
+  }
   sock.binaryType = "arraybuffer";
   ws = sock;
   sock.onopen = () => {
